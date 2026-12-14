@@ -9,11 +9,11 @@ interface NavLinkItem {
 }
 
 const LINKS: NavLinkItem[] = [
-  { label: "Home", hoverLabel: "Start", href: "#home" },
-  { label: "Work", hoverLabel: "Builds", href: "#work" },
-  { label: "About", hoverLabel: "Story", href: "#about" },
-  { label: "Blog", hoverLabel: "Notes", href: "#blog" },
-  { label: "Contact", hoverLabel: "Hello", href: "#contact" },
+  { label: "Beranda", hoverLabel: "Mulai", href: "#home" },
+  { label: "Event", hoverLabel: "Konser", href: "#concerts" },
+  { label: "Tentang", hoverLabel: "Cerita", href: "#about" },
+  { label: "Bantuan", hoverLabel: "FAQ", href: "#faq" },
+  { label: "Kontak", hoverLabel: "Hubungi", href: "#contact" },
 ];
 
 function HoverSwapNavLink({ item }: { item: NavLinkItem }) {
@@ -27,7 +27,7 @@ function HoverSwapNavLink({ item }: { item: NavLinkItem }) {
       href={item.href}
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
-      className="relative inline-flex h-5 items-center overflow-hidden bg-transparent text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
+      className="relative inline-flex h-5 items-center overflow-hidden bg-transparent text-sm font-medium text-[#CBBCD6] transition-colors hover:text-[#F5EFF7]"
     >
       <span className="inline-flex items-center leading-none">
         {Array.from({ length: maxLen }).map((_, idx) => {
@@ -54,7 +54,7 @@ function HoverSwapNavLink({ item }: { item: NavLinkItem }) {
               <span
                 aria-hidden={!hovered}
                 style={{ transitionDelay: `${delayMs}ms` }}
-                className={`block transition-transform text-black duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                className={`block transition-transform text-[#8F1330] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
                   hovered ? "-translate-y-full" : "translate-y-0"
                 }`}
               >
@@ -72,11 +72,16 @@ export default function RandomLetterSwapNav() {
   return (
     <nav
       aria-label="Primary"
-      className="flex items-center gap-6 sm:gap-8 bg-transparent"
+      className="flex w-full items-center justify-between bg-transparent"
     >
-      {LINKS.map((item) => (
-        <HoverSwapNavLink key={item.label} item={item} />
-      ))}
+      <a href="#home" className="text-2xl font-bold tracking-tight text-[#F5EFF7] hover:text-[#8F1330] transition-colors">
+        ENCORE
+      </a>
+      <div className="flex items-center gap-6 sm:gap-8">
+        {LINKS.map((item) => (
+          <HoverSwapNavLink key={item.label} item={item} />
+        ))}
+      </div>
     </nav>
   );
 }
