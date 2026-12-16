@@ -20,6 +20,10 @@ export interface AuthUser {
   is_verified: boolean;
 }
 
+interface RequestOptions extends RequestInit {
+  skipAuth?: boolean;
+}
+
 class ApiClient {
   private accessToken: string | null = null;
   private refreshToken: string | null = null;
@@ -63,7 +67,7 @@ class ApiClient {
 
   async request<T>(
     endpoint: string,
-    options: RequestInit = {}
+    options: RequestOptions = {}
   ): Promise<ApiResponse<T>> {
     const url = `${API_BASE_URL}${endpoint}`;
     const includeAuth = options.skipAuth !== true;
@@ -124,11 +128,11 @@ class ApiClient {
 
   // Event endpoints
   async getEvents(): Promise<ApiResponse<any[]>> {
-    return this.request("/events", { method: "GET" });
+    return this.request("/events", { method: "GET", skipAuth: true });
   }
 
   async getEvent(id: string): Promise<ApiResponse<any>> {
-    return this.request(`/events/${id}`, { method: "GET" });
+    return this.request(`/events/${id}`, { method: "GET", skipAuth: true });
   }
 
   async createEvent(data: any): Promise<ApiResponse<any>> {
