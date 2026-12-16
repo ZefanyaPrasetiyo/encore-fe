@@ -8,8 +8,8 @@ import {
   useTransform,
   type MotionValue,
 } from "motion/react";
-import { TextRotate } from "@/src/components/ui/text-rotate";
-import { cn } from "@/src/lib/utils";
+import { TextRotate } from "@/components/ui/text-rotate";
+import { cn } from "@/lib/utils";
 
 interface FloatingCardItem {
   id: string;

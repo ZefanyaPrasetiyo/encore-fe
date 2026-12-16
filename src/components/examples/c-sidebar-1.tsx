@@ -5,7 +5,7 @@ import {
   Avatar,
   AvatarFallback,
   AvatarImage,
-} from "@/src/components/ui/avatar"
+} from "@/components/ui/avatar"
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -13,15 +13,15 @@ import {
   BreadcrumbList,
   BreadcrumbPage,
   BreadcrumbSeparator,
-} from "@/src/components/ui/breadcrumb"
-import { Button } from "@/src/components/ui/button"
+} from "@/components/ui/breadcrumb"
+import { Button } from "@/components/ui/button"
 import {
   Card,
   CardContent,
   CardDescription,
   CardHeader,
   CardTitle,
-} from "@/src/components/ui/card"
+} from "@/components/ui/card"
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -31,7 +31,7 @@ import {
   DropdownMenuSeparator,
   DropdownMenuShortcut,
   DropdownMenuTrigger,
-} from "@/src/components/ui/dropdown-menu"
+} from "@/components/ui/dropdown-menu"
 import {
   Sidebar,
   SidebarContent,
@@ -50,7 +50,7 @@ import {
   SidebarProvider,
   SidebarSeparator,
   SidebarTrigger,
-} from "@/src/components/ui/sidebar"
+} from "@/components/ui/sidebar"
 import { LayoutDashboardIcon, InboxIcon, RocketIcon, BarChart3Icon, FileTextIcon, LayersIcon, ChevronsUpDownIcon, CheckIcon, PlusIcon, FolderIcon, MoreHorizontalIcon, CopyIcon, ArchiveIcon, UserIcon, CreditCardIcon, BellIcon, LogOutIcon, AlertCircleIcon, CircleCheckIcon } from "lucide-react"
 
 interface Workspace {
