@@ -52,7 +52,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await apiClient.login(email, password);
       if (response.data) {
-        const { access_token, refresh_token, ...userData } = response.data;
+        const { access_token, refresh_token, user: userData } = response.data;
         apiClient.setTokens(access_token, refresh_token);
         setUser(userData as AuthUser);
       }

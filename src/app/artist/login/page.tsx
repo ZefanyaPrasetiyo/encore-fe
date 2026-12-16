@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useAuth } from "@/lib/auth-context";
+import { apiClient } from "@/lib/api";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -20,10 +21,6 @@ export default function ArtistLoginPage() {
 
     try {
       await login(email, password);
-      // Show success message for 2 seconds, then redirect
-      setTimeout(() => {
-        router.push("/dashboard");
-      }, 2000);
     } catch (err: any) {
       setError(err.message || "Login failed");
     } finally {
@@ -48,12 +45,37 @@ export default function ArtistLoginPage() {
             </div>
           )}
 
-          {/* Success Message */}
+          {/* Success Message & Session Info */}
           {user && (
-            <div className="mb-6 p-4 bg-green-900/20 border border-green-700 text-green-400 rounded text-sm text-center">
-              <p className="font-medium mb-1">Login Berhasil!</p>
-              <p className="text-green-300">Selamat datang, <span className="font-semibold">{user.full_name}</span></p>
-              <p className="text-xs text-green-400 mt-2">Redirecting to dashboard...</p>
+            <div className="mb-6 space-y-4">
+              <div className="p-4 bg-green-900/20 border border-green-700 text-green-400 rounded text-sm text-center">
+                <p className="font-medium mb-1">Login Berhasil!</p>
+                <p className="text-green-300">
+                  Selamat datang, <span className="font-semibold">{user.full_name}</span>
+                </p>
+              </div>
+
+              {/* Session Info */}
+              <div className="p-4 bg-slate-700/50 border border-slate-600 rounded text-sm space-y-2">
+                <p className="font-medium text-slate-300">Session Info:</p>
+                <div className="space-y-1 text-slate-400 text-xs">
+                  <p><span className="text-slate-300">Email:</span> {user.email}</p>
+                  <p><span className="text-slate-300">Role:</span> {user.role}</p>
+                  <p><span className="text-slate-300">ID:</span> {user.id.slice(0, 8)}...</p>
+                  <p><span className="text-slate-300">Status:</span> <span className="text-green-400">●</span> Active</p>
+                </div>
+              </div>
+
+              {/* Logout Button */}
+              <button
+                onClick={() => {
+                  apiClient.logout();
+                  window.location.reload();
+                }}
+                className="w-full py-2 px-4 bg-red-900/30 hover:bg-red-900/50 border border-red-700 text-red-400 font-medium rounded transition text-sm"
+              >
+                Logout
+              </button>
             </div>
           )}
 
