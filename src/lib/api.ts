@@ -70,6 +70,7 @@ class ApiClient {
 
     const response = await fetch(url, {
       ...options,
+      credentials: "include", // Include cookies in requests
       headers: this.getHeaders(includeAuth),
     });
 

@@ -32,17 +32,25 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         return;
       }
 
-      const response = await apiClient.getCurrentUser();
-      if (response.data) {
-        setUser(response.data);
-      } else {
-        setUser(null);
-        apiClient.clearTokens();
+      // Restore user from localStorage
+      if (typeof window !== "undefined") {
+        const savedUser = localStorage.getItem("user");
+        if (savedUser) {
+          try {
+            setUser(JSON.parse(savedUser) as AuthUser);
+          } catch (e) {
+            console.error("Failed to parse saved user:", e);
+            setUser(null);
+            apiClient.clearTokens();
+          }
+        }
       }
-    } catch (error) {
+      
+      setIsLoading(false);
+    } catch (error: any) {
+      console.error("checkAuth error:", error);
       setUser(null);
       apiClient.clearTokens();
-    } finally {
       setIsLoading(false);
     }
   };
@@ -54,6 +62,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (response.data) {
         const { access_token, refresh_token, user: userData } = response.data;
         apiClient.setTokens(access_token, refresh_token);
+        // Save user data to localStorage
+        if (typeof window !== "undefined") {
+          localStorage.setItem("user", JSON.stringify(userData));
+        }
         setUser(userData as AuthUser);
       }
     } finally {
@@ -70,6 +82,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       apiClient.clearTokens();
     } finally {
       setUser(null);
+      // Clear user from localStorage
+      if (typeof window !== "undefined") {
+        localStorage.removeItem("user");
+      }
       setIsLoading(false);
     }
   };
