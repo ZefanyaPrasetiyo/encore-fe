@@ -10,7 +10,7 @@ export default function ArtistLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { login } = useAuth();
+  const { login, user } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -20,7 +20,10 @@ export default function ArtistLoginPage() {
 
     try {
       await login(email, password);
-      router.push("/dashboard");
+      // Show success message for 2 seconds, then redirect
+      setTimeout(() => {
+        router.push("/dashboard");
+      }, 2000);
     } catch (err: any) {
       setError(err.message || "Login failed");
     } finally {
@@ -45,9 +48,19 @@ export default function ArtistLoginPage() {
             </div>
           )}
 
+          {/* Success Message */}
+          {user && (
+            <div className="mb-6 p-4 bg-green-900/20 border border-green-700 text-green-400 rounded text-sm text-center">
+              <p className="font-medium mb-1">Login Berhasil!</p>
+              <p className="text-green-300">Selamat datang, <span className="font-semibold">{user.full_name}</span></p>
+              <p className="text-xs text-green-400 mt-2">Redirecting to dashboard...</p>
+            </div>
+          )}
+
           {/* Form */}
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {/* Email */}
+          {!user && (
+            <form onSubmit={handleSubmit} className="space-y-4">
+              {/* Email */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
                 Email
@@ -86,6 +99,7 @@ export default function ArtistLoginPage() {
               {isLoading ? "Logging in..." : "Login"}
             </button>
           </form>
+          )}
 
           {/* Footer */}
           <div className="mt-6 text-center text-slate-400 text-sm">

@@ -1,4 +1,4 @@
-import CurtainSplitHero from "@/components/ui/perspective-tunnel-hero";
+import CurtainSplitHero from "@/components/landing/perspective-tunnel-hero";
 import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
 
 export default function Home() {
