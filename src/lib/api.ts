@@ -126,34 +126,71 @@ class ApiClient {
     });
   }
 
-  // Event endpoints
+  // Event endpoints (using Next.js proxy to avoid CORS)
   async getEvents(): Promise<ApiResponse<any[]>> {
-    return this.request("/events", { method: "GET", skipAuth: true });
+    const response = await fetch("/api/events", { method: "GET" });
+    const data = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: data.error || "Failed to fetch events", data };
+    }
+    return data;
   }
 
   async getEvent(id: string): Promise<ApiResponse<any>> {
-    return this.request(`/events/${id}`, { method: "GET", skipAuth: true });
+    const response = await fetch(`/api/events/${id}`, { method: "GET" });
+    const data = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: data.error || "Failed to fetch event", data };
+    }
+    return data;
   }
 
   async createEvent(data: any): Promise<ApiResponse<any>> {
-    return this.request("/events", {
+    const response = await fetch("/api/events", {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
       body: JSON.stringify(data),
     });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to create event", data: resData };
+    }
+    return resData;
   }
 
   async updateEvent(id: string, data: any): Promise<ApiResponse<any>> {
-    return this.request(`/events/${id}`, {
+    const response = await fetch(`/api/events/${id}`, {
       method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
       body: JSON.stringify(data),
     });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to update event", data: resData };
+    }
+    return resData;
   }
 
   async cancelEvent(id: string, reason: string): Promise<ApiResponse<any>> {
-    return this.request(`/events/${id}/cancel`, {
+    const response = await fetch(`/api/events/${id}?path=cancel`, {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
       body: JSON.stringify({ reason }),
     });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to cancel event", data: resData };
+    }
+    return resData;
   }
 
   // Ticket Category endpoints
