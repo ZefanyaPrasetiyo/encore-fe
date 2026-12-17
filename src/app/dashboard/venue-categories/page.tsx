@@ -138,9 +138,9 @@ export default function ManageVenueCategoriesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-white flex items-center gap-2">
-          <Loader2 className="h-6 w-6 animate-spin" />
+      <div className="min-h-screen bg-[#160720] flex items-center justify-center">
+        <div className="text-[#F5EFF7] flex items-center gap-2">
+          <Loader2 className="h-6 w-6 animate-spin text-[#8F1330]" />
           Loading...
         </div>
       </div>
@@ -149,46 +149,46 @@ export default function ManageVenueCategoriesPage() {
 
   if (user?.role !== "superadmin") {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-red-200 text-center">
-          <p className="text-xl font-bold">Access Denied</p>
-          <p className="text-sm mt-2">Only SuperAdmin can access this page</p>
+      <div className="min-h-screen bg-[#160720] flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-xl font-bold text-[#8F1330]">Access Denied</p>
+          <p className="text-sm mt-2 text-[#CBBCD6]">Only SuperAdmin can access this page</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-6">
+    <div className="min-h-screen bg-[#160720] p-6">
       <div className="max-w-4xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">Venue Categories</h1>
-          <p className="text-slate-300">Manage venue categories for your platform</p>
+          <h1 className="text-4xl font-bold text-[#F5EFF7] mb-2">Venue Categories</h1>
+          <p className="text-[#CBBCD6]">Manage venue categories for your platform</p>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-500/10 border border-red-500/50 rounded-lg p-4 mb-6">
-            <p className="text-red-200">{error}</p>
+          <div className="bg-[#8F1330]/10 border border-[#8F1330]/30 rounded-lg p-4 mb-6">
+            <p className="text-[#CBBCD6]">{error}</p>
           </div>
         )}
 
         {/* Create Form */}
-        <div className="bg-slate-800 border border-slate-700 rounded-lg p-6 mb-8">
-          <h2 className="text-xl font-bold text-white mb-4">Create New Category</h2>
+        <div className="bg-[#4E326D]/30 border border-[#7B5B9E] rounded-lg p-6 mb-8">
+          <h2 className="text-xl font-bold text-[#F5EFF7] mb-4">Create New Category</h2>
           <div className="flex gap-2">
             <input
               type="text"
               placeholder="Category name (e.g., Indoor, Outdoor, Large)"
               value={createForm.name}
               onChange={(e) => setCreateForm({ name: e.target.value })}
-              className="flex-1 px-3 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+              className="flex-1 px-3 py-2 bg-[#160720]/60 border border-[#7B5B9E] rounded text-[#F5EFF7] placeholder-[#CBBCD6]/40 focus:outline-none focus:border-[#8F1330] focus:ring-1 focus:ring-[#8F1330]/30"
             />
             <button
               onClick={handleCreate}
               disabled={isCreating || !createForm.name.trim()}
-              className="px-4 py-2 bg-green-600 hover:bg-green-700 disabled:bg-slate-600 text-white rounded font-medium transition flex items-center gap-2"
+              className="px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] disabled:bg-[#7B5B9E] text-[#F5EFF7] rounded font-medium transition flex items-center gap-2 shadow-lg"
             >
               {isCreating && <Loader2 className="h-4 w-4 animate-spin" />}
               <Plus className="h-4 w-4" />
@@ -199,13 +199,13 @@ export default function ManageVenueCategoriesPage() {
 
         {/* Categories List */}
         {categories.length === 0 ? (
-          <div className="bg-slate-800 border border-slate-700 rounded-lg p-8 text-center">
-            <p className="text-slate-400">No categories yet. Create one to get started!</p>
+          <div className="bg-[#4E326D]/30 border border-[#7B5B9E] rounded-lg p-8 text-center">
+            <p className="text-[#CBBCD6]">No categories yet. Create one to get started!</p>
           </div>
         ) : (
           <div className="grid gap-4">
             {categories.map((category) => (
-              <div key={category.id} className="bg-slate-800 border border-slate-700 rounded-lg p-6">
+              <div key={category.id} className="bg-[#4E326D]/30 border border-[#7B5B9E] rounded-lg p-6 hover:border-[#8F1330] transition">
                 {editingCategory?.id === category.id ? (
                   // Edit Mode
                   <div className="space-y-4">
@@ -213,20 +213,20 @@ export default function ManageVenueCategoriesPage() {
                       type="text"
                       value={editForm.name}
                       onChange={(e) => setEditForm({ name: e.target.value })}
-                      className="w-full px-3 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                      className="w-full px-3 py-2 bg-[#160720]/60 border border-[#7B5B9E] rounded text-[#F5EFF7] placeholder-[#CBBCD6]/40 focus:outline-none focus:border-[#8F1330] focus:ring-1 focus:ring-[#8F1330]/30"
                     />
                     <div className="flex gap-2">
                       <button
                         onClick={handleSaveEdit}
                         disabled={isSaving}
-                        className="px-4 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-600 text-white rounded font-medium transition flex items-center gap-2"
+                        className="px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] disabled:bg-[#7B5B9E] text-[#F5EFF7] rounded font-medium transition flex items-center gap-2"
                       >
                         {isSaving && <Loader2 className="h-4 w-4 animate-spin" />}
                         Save
                       </button>
                       <button
                         onClick={() => setEditingCategory(null)}
-                        className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded font-medium transition"
+                        className="px-4 py-2 bg-[#4E326D] hover:bg-[#4E326D]/80 text-[#F5EFF7] rounded font-medium transition"
                       >
                         Cancel
                       </button>
@@ -237,33 +237,33 @@ export default function ManageVenueCategoriesPage() {
                   <>
                     <div className="flex items-start justify-between mb-4">
                       <div>
-                        <h3 className="text-xl font-bold text-white">{category.name}</h3>
-                        <p className="text-slate-400 text-sm">ID: {category.id}</p>
+                        <h3 className="text-xl font-bold text-[#F5EFF7]">{category.name}</h3>
+                        <p className="text-[#CBBCD6] text-sm">ID: {category.id}</p>
                       </div>
                     </div>
 
-                    <div className="text-xs text-slate-500 mb-4">
+                    <div className="text-xs text-[#7B5B9E] mb-4">
                       Created: {new Date(category.created_at).toLocaleDateString()}
                     </div>
 
                     {/* Actions */}
                     {deleteConfirm === category.id ? (
-                      <div className="bg-red-500/10 border border-red-500/50 rounded p-4">
-                        <p className="text-red-200 mb-4">
+                      <div className="bg-[#8F1330]/10 border border-[#8F1330]/30 rounded p-4">
+                        <p className="text-[#CBBCD6] mb-4">
                           Are you sure you want to delete this category? This action cannot be undone.
                         </p>
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleDelete(category.id)}
                             disabled={isDeleting}
-                            className="px-4 py-2 bg-red-600 hover:bg-red-700 disabled:bg-slate-600 text-white rounded font-medium transition flex items-center gap-2"
+                            className="px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] disabled:bg-[#7B5B9E] text-[#F5EFF7] rounded font-medium transition flex items-center gap-2"
                           >
                             {isDeleting && <Loader2 className="h-4 w-4 animate-spin" />}
                             Delete
                           </button>
                           <button
                             onClick={() => setDeleteConfirm(null)}
-                            className="px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded font-medium transition"
+                            className="px-4 py-2 bg-[#4E326D] hover:bg-[#4E326D]/80 text-[#F5EFF7] rounded font-medium transition"
                           >
                             Cancel
                           </button>
@@ -273,14 +273,14 @@ export default function ManageVenueCategoriesPage() {
                       <div className="flex gap-2">
                         <button
                           onClick={() => handleEdit(category)}
-                          className="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white rounded font-medium transition flex items-center gap-2"
+                          className="px-4 py-2 bg-[#8F1330]/20 hover:bg-[#8F1330]/40 border border-[#8F1330] text-[#8F1330] rounded font-medium transition flex items-center gap-2"
                         >
                           <Edit2 className="h-4 w-4" />
                           Edit
                         </button>
                         <button
                           onClick={() => setDeleteConfirm(category.id)}
-                          className="px-4 py-2 bg-red-600 hover:bg-red-700 text-white rounded font-medium transition flex items-center gap-2"
+                          className="px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] text-[#F5EFF7] rounded font-medium transition flex items-center gap-2"
                         >
                           <Trash2 className="h-4 w-4" />
                           Delete

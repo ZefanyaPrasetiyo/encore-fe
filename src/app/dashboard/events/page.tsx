@@ -115,43 +115,43 @@ export default function EventsPage() {
     }
   };
 
-  if (authLoading) return <div className="p-8 text-center">Loading auth...</div>;
-  if (!user) return <div className="p-8 text-center">Not authenticated</div>;
+  if (authLoading) return <div className="p-8 text-[#CBBCD6] bg-[#160720] min-h-screen">Loading auth...</div>;
+  if (!user) return <div className="p-8 text-[#CBBCD6] bg-[#160720] min-h-screen">Not authenticated</div>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-8">
+    <div className="min-h-screen bg-[#160720] p-8">
       <div className="max-w-6xl mx-auto">
         <div className="flex justify-between items-center mb-8">
           <div>
-            <h1 className="text-3xl font-bold text-white mb-2">Events</h1>
-            <p className="text-slate-400">Manage your events</p>
+            <h1 className="text-3xl font-bold text-[#F5EFF7] mb-2">Events</h1>
+            <p className="text-[#CBBCD6]">Manage your events</p>
           </div>
           <Link
             href="/dashboard/events/create"
-            className="px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded transition"
+            className="px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] text-[#F5EFF7] font-medium rounded transition shadow-lg"
           >
             + New Event
           </Link>
         </div>
 
         {error && (
-          <div className="mb-6 p-4 bg-red-900/20 border border-red-700 text-red-400 rounded">
+          <div className="mb-6 p-4 bg-[#8F1330]/10 border border-[#8F1330]/30 text-[#CBBCD6] rounded">
             {error}
           </div>
         )}
 
         {isLoading && (
           <div className="text-center py-12">
-            <p className="text-slate-400">Loading events...</p>
+            <p className="text-[#CBBCD6]">Loading events...</p>
           </div>
         )}
 
         {!isLoading && filteredEvents.length === 0 && (
-          <div className="text-center py-12 bg-slate-800/50 rounded border border-slate-700">
-            <p className="text-slate-400 mb-4">No events yet</p>
+          <div className="text-center py-12 bg-[#4E326D]/30 rounded border border-[#7B5B9E]">
+            <p className="text-[#CBBCD6] mb-4">No events yet</p>
             <Link
               href="/dashboard/events/create"
-              className="inline-block px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white font-medium rounded transition"
+              className="inline-block px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] text-[#F5EFF7] font-medium rounded transition shadow-lg"
             >
               Create Your First Event
             </Link>
@@ -163,10 +163,10 @@ export default function EventsPage() {
             {filteredEvents.map((event) => (
               <div
                 key={event.id}
-                className="bg-slate-800 border border-slate-700 rounded-lg overflow-hidden hover:border-slate-600 transition"
+                className="bg-[#4E326D]/30 border border-[#7B5B9E] rounded-lg overflow-hidden hover:border-[#8F1330] transition"
               >
                 {event.banner_url && (
-                  <div className="w-full h-40 bg-slate-700 overflow-hidden">
+                  <div className="w-full h-40 bg-[#160720] overflow-hidden">
                     <img
                       src={event.banner_url}
                       alt={event.title}
@@ -178,49 +178,49 @@ export default function EventsPage() {
                 <div className="p-6">
                   <div className="flex justify-between items-start mb-4">
                     <div>
-                      <h3 className="text-xl font-semibold text-white mb-1">
+                      <h3 className="text-xl font-semibold text-[#F5EFF7] mb-1">
                         {event.title}
                       </h3>
                       {event.description && (
-                        <p className="text-slate-400 text-sm mb-2">
+                        <p className="text-[#CBBCD6] text-sm mb-2">
                           {event.description.substring(0, 100)}...
                         </p>
                       )}
                     </div>
                     <span className={`px-3 py-1 rounded text-xs font-medium ${
                       event.status === "published"
-                        ? "bg-green-900/30 text-green-400"
+                        ? "bg-[#8F1330]/20 text-[#8F1330] border border-[#8F1330]"
                         : event.status === "draft"
-                        ? "bg-yellow-900/30 text-yellow-400"
+                        ? "bg-[#7B5B9E]/20 text-[#7B5B9E] border border-[#7B5B9E]"
                         : event.status === "cancelled"
-                        ? "bg-red-900/30 text-red-400"
-                        : "bg-slate-700 text-slate-300"
+                        ? "bg-[#8F1330]/30 text-[#8F1330] border border-[#8F1330]"
+                        : "bg-[#4E326D] text-[#CBBCD6]"
                     }`}>
                       {event.status || "draft"}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-3 gap-4 mb-4 text-sm text-slate-400">
+                  <div className="grid grid-cols-3 gap-4 mb-4 text-sm text-[#CBBCD6]">
                     <div>
-                      <p className="text-slate-500 text-xs">Start Date & Time</p>
-                      <p className="text-white">{new Date(event.start_date).toLocaleString()}</p>
+                      <p className="text-[#7B5B9E] text-xs">Start Date & Time</p>
+                      <p className="text-[#F5EFF7]">{new Date(event.start_date).toLocaleString()}</p>
                     </div>
                     {event.venue && (
                       <div>
-                        <p className="text-slate-500 text-xs">Venue</p>
-                        <p className="text-white">{event.venue.name}</p>
+                        <p className="text-[#7B5B9E] text-xs">Venue</p>
+                        <p className="text-[#F5EFF7]">{event.venue.name}</p>
                       </div>
                     )}
                     <div>
-                      <p className="text-slate-500 text-xs">Created</p>
-                      <p className="text-white">{new Date(event.created_at).toLocaleDateString()}</p>
+                      <p className="text-[#7B5B9E] text-xs">Created</p>
+                      <p className="text-[#F5EFF7]">{new Date(event.created_at).toLocaleDateString()}</p>
                     </div>
                   </div>
 
                   <div className="flex gap-2">
                     <Link
                       href={`/dashboard/events/${event.id}`}
-                      className="flex-1 px-3 py-2 bg-blue-600 hover:bg-blue-700 text-white font-medium rounded text-center text-sm transition"
+                      className="flex-1 px-3 py-2 bg-[#8F1330]/20 hover:bg-[#8F1330]/40 border border-[#8F1330] text-[#8F1330] font-medium rounded text-center text-sm transition"
                     >
                       Edit
                     </Link>
@@ -228,7 +228,7 @@ export default function EventsPage() {
                       <button
                         onClick={() => handleCancelClick(event.id)}
                         disabled={cancelingId === event.id}
-                        className="flex-1 px-3 py-2 bg-red-900/30 hover:bg-red-900/50 border border-red-700 text-red-400 font-medium rounded text-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
+                        className="flex-1 px-3 py-2 bg-[#8F1330] hover:bg-[#A01A3F] text-[#F5EFF7] font-medium rounded text-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
                       >
                         {cancelingId === event.id ? "Cancelling..." : "Cancel Event"}
                       </button>
@@ -244,30 +244,30 @@ export default function EventsPage() {
       {/* Cancel Event Modal */}
       {showCancelModal && (
         <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-slate-800 border border-slate-700 rounded-lg p-6 max-w-md w-full mx-4">
-            <h2 className="text-xl font-semibold text-white mb-4">Cancel Event</h2>
-            <p className="text-slate-400 mb-4">
+          <div className="bg-[#4E326D] border border-[#7B5B9E] rounded-lg p-6 max-w-md w-full mx-4">
+            <h2 className="text-xl font-semibold text-[#F5EFF7] mb-4">Cancel Event</h2>
+            <p className="text-[#CBBCD6] mb-4">
               Are you sure you want to cancel this event? Please provide a reason.
             </p>
             <textarea
               value={cancelReason}
               onChange={(e) => setCancelReason(e.target.value)}
               placeholder="Reason for cancellation..."
-              className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 mb-4"
+              className="w-full px-4 py-2 bg-[#160720]/60 border border-[#7B5B9E] rounded text-[#F5EFF7] placeholder-[#CBBCD6]/40 focus:outline-none focus:border-[#8F1330] focus:ring-1 focus:ring-[#8F1330]/30 mb-4"
               rows={4}
             />
             <div className="flex gap-2">
               <button
                 onClick={() => setShowCancelModal(null)}
                 disabled={cancelingId !== null}
-                className="flex-1 px-4 py-2 bg-slate-700 hover:bg-slate-600 text-white font-medium rounded transition disabled:opacity-50"
+                className="flex-1 px-4 py-2 bg-[#4E326D] hover:bg-[#4E326D]/80 text-[#F5EFF7] font-medium rounded transition disabled:opacity-50"
               >
                 Cancel
               </button>
               <button
                 onClick={() => handleConfirmCancel(showCancelModal)}
                 disabled={cancelingId !== null || !cancelReason.trim()}
-                className="flex-1 px-4 py-2 bg-red-600 hover:bg-red-700 text-white font-medium rounded transition disabled:opacity-50 disabled:cursor-not-allowed"
+                className="flex-1 px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] text-[#F5EFF7] font-medium rounded transition disabled:opacity-50 disabled:cursor-not-allowed"
               >
                 {cancelingId === showCancelModal ? "Confirming..." : "Confirm"}
               </button>

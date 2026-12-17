@@ -107,9 +107,9 @@ export default function ManageVenuesPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-white flex items-center gap-2">
-          <Loader2 className="h-6 w-6 animate-spin" />
+      <div className="min-h-screen bg-[#160720] flex items-center justify-center">
+        <div className="text-[#F5EFF7] flex items-center gap-2">
+          <Loader2 className="h-6 w-6 animate-spin text-[#8F1330]" />
           Loading...
         </div>
       </div>
@@ -118,30 +118,30 @@ export default function ManageVenuesPage() {
 
   if (!["admin", "superadmin"].includes(user?.role || "")) {
     return (
-      <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 flex items-center justify-center">
-        <div className="text-red-200 text-center">
-          <p className="text-xl font-bold">Access Denied</p>
-          <p className="text-sm mt-2">Only Admin and SuperAdmin can access this page</p>
+      <div className="min-h-screen bg-[#160720] flex items-center justify-center">
+        <div className="text-center">
+          <p className="text-xl font-bold text-[#8F1330]">Access Denied</p>
+          <p className="text-sm mt-2 text-[#CBBCD6]">Only Admin and SuperAdmin can access this page</p>
         </div>
       </div>
     );
   }
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-slate-900 via-purple-900 to-slate-900 p-6">
+    <div className="min-h-screen bg-[#160720] p-6">
       <div className="max-w-7xl mx-auto">
         {/* Header */}
         <div className="mb-8">
-          <h1 className="text-4xl font-bold text-white mb-2">Venue Management</h1>
-          <p className="text-slate-300">
+          <h1 className="text-4xl font-bold text-[#F5EFF7] mb-2">Venue Management</h1>
+          <p className="text-[#CBBCD6]">
             {user?.role === "admin" && artist ? `Manage venues for ${artist.name}` : "Manage all venues"}
           </p>
         </div>
 
         {/* Error Message */}
         {error && (
-          <div className="bg-red-500/10 border border-red-500/50 rounded-lg p-4 mb-6">
-            <p className="text-red-200">{error}</p>
+          <div className="bg-[#8F1330]/10 border border-[#8F1330]/30 rounded-lg p-4 mb-6">
+            <p className="text-[#CBBCD6]">{error}</p>
           </div>
         )}
 
@@ -149,7 +149,7 @@ export default function ManageVenuesPage() {
         <div className="mb-8">
           <Link
             href="/dashboard/venues/create"
-            className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded font-medium transition"
+            className="inline-flex items-center gap-2 px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] text-[#F5EFF7] rounded font-medium transition shadow-lg"
           >
             <Plus className="h-4 w-4" />
             Create Venue
@@ -158,13 +158,13 @@ export default function ManageVenuesPage() {
 
         {/* Venues List */}
         {venues.length === 0 ? (
-          <div className="bg-slate-800 border border-slate-700 rounded-lg p-12 text-center">
-            <Building2 className="h-12 w-12 mx-auto text-slate-600 mb-4" />
-            <p className="text-slate-400 text-lg mb-2">No venues yet</p>
-            <p className="text-slate-500 mb-6">Create your first venue to get started</p>
+          <div className="bg-[#4E326D]/30 border border-[#7B5B9E] rounded-lg p-12 text-center">
+            <Building2 className="h-12 w-12 mx-auto text-[#7B5B9E] mb-4" />
+            <p className="text-[#F5EFF7] text-lg mb-2 font-medium">No venues yet</p>
+            <p className="text-[#CBBCD6] mb-6">Create your first venue to get started</p>
             <Link
               href="/dashboard/venues/create"
-              className="inline-flex items-center gap-2 px-4 py-2 bg-purple-600 hover:bg-purple-700 text-white rounded font-medium transition"
+              className="inline-flex items-center gap-2 px-4 py-2 bg-[#8F1330] hover:bg-[#A01A3F] text-[#F5EFF7] rounded font-medium transition shadow-lg"
             >
               <Plus className="h-4 w-4" />
               Create Venue
@@ -175,17 +175,17 @@ export default function ManageVenuesPage() {
             {venues.map((venue) => (
               <div
                 key={venue.id}
-                className="bg-slate-800 border border-slate-700 rounded-lg p-6 hover:border-slate-600 transition"
+                className="bg-[#4E326D]/30 border border-[#7B5B9E] rounded-lg p-6 hover:border-[#8F1330] transition"
               >
                 <div className="flex items-start justify-between mb-4">
                   <div className="flex-1">
-                    <h3 className="text-xl font-bold text-white mb-1">{venue.name}</h3>
-                    <p className="text-slate-400 text-sm">{venue.venue_category.name}</p>
+                    <h3 className="text-xl font-bold text-[#F5EFF7] mb-1">{venue.name}</h3>
+                    <p className="text-[#CBBCD6] text-sm">{venue.venue_category.name}</p>
                   </div>
                   <div className="flex gap-2">
                     <button
                       onClick={() => router.push(`/dashboard/venues/${venue.id}`)}
-                      className="px-3 py-1.5 bg-blue-600 hover:bg-blue-700 text-white rounded text-sm font-medium transition"
+                      className="px-3 py-1.5 bg-[#8F1330]/20 hover:bg-[#8F1330]/40 border border-[#8F1330] text-[#8F1330] rounded text-sm font-medium transition"
                     >
                       <Edit2 className="h-3 w-3 mr-1" />
                       Edit
@@ -194,17 +194,17 @@ export default function ManageVenuesPage() {
                 </div>
 
                 <div className="space-y-3 mb-4">
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <MapPin className="h-4 w-4 text-slate-500" />
+                  <div className="flex items-center gap-2 text-[#CBBCD6]">
+                    <MapPin className="h-4 w-4 text-[#7B5B9E]" />
                     <span>{venue.address}, {venue.city}</span>
                   </div>
-                  <div className="flex items-center gap-2 text-slate-300">
-                    <Users className="h-4 w-4 text-slate-500" />
+                  <div className="flex items-center gap-2 text-[#CBBCD6]">
+                    <Users className="h-4 w-4 text-[#7B5B9E]" />
                     <span>Capacity: {venue.capacity.toLocaleString()} people</span>
                   </div>
                 </div>
 
-                <div className="text-xs text-slate-500 mb-4">
+                <div className="text-xs text-[#7B5B9E] mb-4">
                   Created: {new Date(venue.created_at).toLocaleDateString()}
                 </div>
 
@@ -212,22 +212,22 @@ export default function ManageVenuesPage() {
                 {(user?.role === "superadmin" || (user?.id && venue.artist_id === user.id)) && (
                   <div>
                     {deleteConfirm === venue.id ? (
-                      <div className="bg-red-500/10 border border-red-500/50 rounded p-3">
-                        <p className="text-red-200 text-sm mb-3">
+                      <div className="bg-[#8F1330]/10 border border-[#8F1330]/30 rounded p-3">
+                        <p className="text-[#CBBCD6] text-sm mb-3">
                           Delete <strong>{venue.name}</strong>?
                         </p>
                         <div className="flex gap-2">
                           <button
                             onClick={() => handleDelete(venue.id)}
                             disabled={isDeleting}
-                            className="flex-1 px-3 py-2 bg-red-600 hover:bg-red-700 disabled:bg-slate-600 text-white rounded text-sm font-medium transition flex items-center justify-center gap-1"
+                            className="flex-1 px-3 py-2 bg-[#8F1330] hover:bg-[#A01A3F] disabled:bg-[#7B5B9E] text-[#F5EFF7] rounded text-sm font-medium transition flex items-center justify-center gap-1"
                           >
                             {isDeleting && <Loader2 className="h-3 w-3 animate-spin" />}
                             Delete
                           </button>
                           <button
                             onClick={() => setDeleteConfirm(null)}
-                            className="flex-1 px-3 py-2 bg-slate-700 hover:bg-slate-600 text-white rounded text-sm font-medium transition"
+                            className="flex-1 px-3 py-2 bg-[#4E326D] hover:bg-[#4E326D]/80 text-[#F5EFF7] rounded text-sm font-medium transition"
                           >
                             Cancel
                           </button>
@@ -236,7 +236,7 @@ export default function ManageVenuesPage() {
                     ) : (
                       <button
                         onClick={() => setDeleteConfirm(venue.id)}
-                        className="w-full px-3 py-2 bg-red-600/20 hover:bg-red-600/30 border border-red-600/50 text-red-400 rounded text-sm font-medium transition"
+                        className="w-full px-3 py-2 bg-[#8F1330]/10 hover:bg-[#8F1330]/20 border border-[#8F1330]/30 text-[#8F1330] rounded text-sm font-medium transition"
                       >
                         <Trash2 className="h-3 w-3 mr-1 inline" />
                         Delete
