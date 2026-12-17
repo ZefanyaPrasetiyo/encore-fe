@@ -1,9 +1,5 @@
-// Commented out - component has props compatibility issues
-// Not part of core event management feature
-
-/*
-import CurtainSplitHero from "@/components/landing/perspective-tunnel-hero";
-import RandomLetterSwap from "@/components/landing/random-letter-swap";
+import CurtainSplitHero from "@/components/ui/perspective-tunnel-hero";
+import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
 
 export default function Home() {
   const links = ["Home", "Work", "About", "Blog", "Contact"];

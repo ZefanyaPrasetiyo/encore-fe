@@ -55,7 +55,7 @@ import {
   SidebarSeparator,
   SidebarTrigger,
 } from "@/components/ui/sidebar"
-import { LayoutDashboardIcon, InboxIcon, RocketIcon, BarChart3Icon, FileTextIcon, LayersIcon, ChevronsUpDownIcon, CheckIcon, PlusIcon, FolderIcon, MoreHorizontalIcon, CopyIcon, ArchiveIcon, UserIcon, CreditCardIcon, BellIcon, LogOutIcon, AlertCircleIcon, CircleCheckIcon } from "lucide-react"
+import { LayoutDashboardIcon, InboxIcon, RocketIcon, BarChart3Icon, FileTextIcon, LayersIcon, ChevronsUpDownIcon, CheckIcon, PlusIcon, FolderIcon, MoreHorizontalIcon, CopyIcon, ArchiveIcon, UserIcon, CreditCardIcon, BellIcon, LogOutIcon, AlertCircleIcon, CircleCheckIcon, QrCodeIcon } from "lucide-react"
 
 interface Workspace {
   id: string
@@ -144,6 +144,13 @@ const NAV: NavItem[] = [
     label: "Analytics",
     icon: (
       <BarChart3Icon aria-hidden="true" />
+    ),
+  },
+  {
+    id: "scanner",
+    label: "Scanner",
+    icon: (
+      <QrCodeIcon aria-hidden="true" />
     ),
   },
   {
