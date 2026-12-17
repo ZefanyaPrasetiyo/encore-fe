@@ -1,5 +1,5 @@
-import CurtainSplitHero from "@/src/components/ui/perspective-tunnel-hero";
-import { RandomLetterSwap } from "@/src/components/ui/random-letter-swap";
+import CurtainSplitHero from "@/components/ui/perspective-tunnel-hero";
+import { RandomLetterSwap } from "@/components/ui/random-letter-swap";
 
 export default function Home() {
   const links = ["Home", "Work", "About", "Blog", "Contact"];
