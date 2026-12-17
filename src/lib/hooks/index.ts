@@ -1,0 +1,1 @@
+export { useAdminArtist } from './useAdminArtist';

@@ -2,6 +2,8 @@
 
 import { useState, type ReactNode } from "react"
 import { cn } from "cn"
+import { ProtectedRoute } from "@/components/protected-route"
+import { useAuth } from "@/lib/auth-context"
 
 import {
   Avatar,
@@ -603,7 +605,7 @@ function Workbench({ workspaceName }: { workspaceName: string }) {
 // `min-h-0` next to the height is load-bearing. SidebarProvider ships
 // `min-h-svh`, and tailwind-merge only drops it when another `min-h-*` arrives
 // with it, so without the pair the example is viewport tall inside its frame.
-export default function DashboardPage() {
+function DashboardPageContent() {
   const [workspace, setWorkspace] = useState<Workspace>(WORKSPACES[0])
 
   return (
@@ -634,5 +636,13 @@ export default function DashboardPage() {
 
       <Workbench workspaceName={workspace.name} />
     </SidebarProvider>
+  )
+}
+
+export default function DashboardPage() {
+  return (
+    <ProtectedRoute>
+      <DashboardPageContent />
+    </ProtectedRoute>
   )
 }
