@@ -4,10 +4,12 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
+import { useAdminArtist } from "@/lib/hooks";
 import { apiClient } from "@/lib/api";
 
 export default function CreateEventPage() {
   const { user, isLoading: authLoading } = useAuth();
+  const { artist, loading: artistLoading, error: artistError } = useAdminArtist();
   const router = useRouter();
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -19,15 +21,12 @@ export default function CreateEventPage() {
     startTime: "",
     endDate: "",
     endTime: "",
-    artistId: "",
     venueId: "",
     bannerUrl: "",
   });
 
   const [venues, setVenues] = useState<{ id: string; name: string; city?: string }[]>([]);
-  const [artists, setArtists] = useState<{ id: string; name: string }[]>([]);
   const [isLoadingVenues, setIsLoadingVenues] = useState(true);
-  const [isLoadingArtists, setIsLoadingArtists] = useState(true);
 
   // Load venues
   useEffect(() => {
@@ -54,30 +53,12 @@ export default function CreateEventPage() {
     }
   }, [authLoading, user]);
 
-  // Load artists
+  // Show artist error if admin fetch failed
   useEffect(() => {
-    const loadArtists = async () => {
-      try {
-        setIsLoadingArtists(true);
-        const response = await apiClient.getArtists();
-        // Backend returns array directly, not nested
-        if (Array.isArray(response)) {
-          setArtists(response);
-        } else if (response.data && Array.isArray(response.data)) {
-          setArtists(response.data);
-        }
-      } catch (err: any) {
-        console.error("Error loading artists:", err);
-        setError("Failed to load artists");
-      } finally {
-        setIsLoadingArtists(false);
-      }
-    };
-
-    if (!authLoading && user) {
-      loadArtists();
+    if (artistError && !artistLoading) {
+      setError(artistError);
     }
-  }, [authLoading, user]);
+  }, [artistError, artistLoading]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -92,6 +73,13 @@ export default function CreateEventPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
+
+    // Validate artist is loaded
+    if (!artist) {
+      setError("Artist information not loaded. Please refresh the page.");
+      return;
+    }
+
     setIsLoading(true);
 
     try {
@@ -100,7 +88,9 @@ export default function CreateEventPage() {
       const endDateTime = `${formData.endDate}T${formData.endTime}:00Z`;
 
       const payload = {
-        artist_id: formData.artistId,
+        // Artist is auto-set, no need to send it (backend should enforce this)
+        // But we include it for now until backend implements the auto-set logic
+        artist_id: artist.id,
         venue_id: formData.venueId,
         title: formData.title,
         description: formData.description,
@@ -123,8 +113,9 @@ export default function CreateEventPage() {
     }
   };
 
-  if (authLoading) return <div className="p-8 text-center">Loading auth...</div>;
+  if (authLoading || artistLoading) return <div className="p-8 text-center">Loading...</div>;
   if (!user) return <div className="p-8 text-center">Not authenticated</div>;
+  if (!artist) return <div className="p-8 text-center">Artist not found. Please contact support.</div>;
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-slate-900 to-slate-800 p-8">
@@ -135,7 +126,7 @@ export default function CreateEventPage() {
             ← Back to Events
           </Link>
           <h1 className="text-3xl font-bold text-white mb-2">Create Event</h1>
-          <p className="text-slate-400">Set up a new event for your audience</p>
+          <p className="text-slate-400">Set up a new event for {artist.name}</p>
         </div>
 
         {/* Error */}
@@ -148,6 +139,19 @@ export default function CreateEventPage() {
         {/* Form */}
         <div className="bg-slate-800 rounded-lg shadow-xl p-8 border border-slate-700">
           <form onSubmit={handleSubmit} className="space-y-6">
+            {/* Artist (Read-only) */}
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Artist
+              </label>
+              <div className="px-4 py-2 bg-slate-700 border border-slate-600 rounded text-slate-300">
+                {artist.name}
+              </div>
+              <p className="text-xs text-slate-500 mt-1">
+                Your events are automatically assigned to your artist
+              </p>
+            </div>
+
             {/* Event Title */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
@@ -159,7 +163,7 @@ export default function CreateEventPage() {
                 value={formData.title}
                 onChange={handleChange}
                 required
-                placeholder="e.g., Concert 2024"
+                placeholder="e.g., Summer Concert 2026"
                 className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
               />
             </div>
@@ -173,7 +177,7 @@ export default function CreateEventPage() {
                 name="description"
                 value={formData.description}
                 onChange={handleChange}
-                placeholder="Event details..."
+                placeholder="Event details and information..."
                 rows={4}
                 className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
               />
@@ -245,31 +249,6 @@ export default function CreateEventPage() {
               </div>
             </div>
 
-            {/* Artist */}
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Artist *
-              </label>
-              {isLoadingArtists ? (
-                <div className="p-2 text-slate-400">Loading artists...</div>
-              ) : (
-                <select
-                  name="artistId"
-                  value={formData.artistId}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-                >
-                  <option value="">-- Select Artist --</option>
-                  {artists.map((artist) => (
-                    <option key={artist.id} value={artist.id}>
-                      {artist.name}
-                    </option>
-                  ))}
-                </select>
-              )}
-            </div>
-
             {/* Venue */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
@@ -305,7 +284,7 @@ export default function CreateEventPage() {
                 name="bannerUrl"
                 value={formData.bannerUrl}
                 onChange={handleChange}
-                placeholder="https://..."
+                placeholder="https://example.com/banner.jpg"
                 className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
               />
             </div>
@@ -314,7 +293,7 @@ export default function CreateEventPage() {
             <div className="flex gap-4 pt-6">
               <button
                 type="submit"
-                disabled={isLoading || isLoadingVenues || isLoadingArtists}
+                disabled={isLoading || isLoadingVenues}
                 className="flex-1 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-medium rounded transition"
               >
                 {isLoading ? "Creating..." : "Create Event"}
@@ -329,10 +308,10 @@ export default function CreateEventPage() {
           </form>
         </div>
 
-        {/* Note */}
+        {/* Info Box */}
         <div className="mt-6 p-4 bg-blue-900/20 border border-blue-700 rounded text-blue-300 text-sm">
           <p>
-            <strong>Note:</strong> Select the artist and venue for this event. Both are required fields.
+            <strong>Note:</strong> Events are automatically assigned to your artist. After creating an event, you can add ticket categories and manage tickets from the event details page.
           </p>
         </div>
       </div>
