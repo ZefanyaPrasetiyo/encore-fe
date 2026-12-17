@@ -60,13 +60,28 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     try {
       const response = await apiClient.login(email, password);
       if (response.data) {
-        const { access_token, refresh_token, user: userData } = response.data;
+        // response.data contains both tokens and user info
+        const { access_token, refresh_token, ...userData } = response.data as any;
         apiClient.setTokens(access_token, refresh_token);
+        
+        // Fetch full user data from /auth/me if missing id
+        let finalUserData = userData;
+        if (!userData.id) {
+          try {
+            const meResponse = await apiClient.getCurrentUser();
+            if (meResponse.data) {
+              finalUserData = meResponse.data;
+            }
+          } catch (err) {
+            console.warn("Failed to fetch user from /auth/me:", err);
+          }
+        }
+        
         // Save user data to localStorage
         if (typeof window !== "undefined") {
-          localStorage.setItem("user", JSON.stringify(userData));
+          localStorage.setItem("user", JSON.stringify(finalUserData));
         }
-        setUser(userData as AuthUser);
+        setUser(finalUserData as AuthUser);
       }
     } finally {
       setIsLoading(false);

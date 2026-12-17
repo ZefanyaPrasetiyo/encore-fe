@@ -101,17 +101,51 @@ class ApiClient {
   }
 
   async logout(): Promise<ApiResponse> {
-    const response = await this.request("/auth/logout", {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    // Use proxy endpoint to avoid CORS
+    const response = await fetch("/api/auth/logout", {
       method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
     });
+
+    const resData = await response.json();
     this.clearTokens();
-    return response;
+    
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Logout failed", data: resData };
+    }
+    
+    return resData;
   }
 
   async getCurrentUser(): Promise<ApiResponse<AuthUser>> {
-    return this.request("/auth/me", {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    // Use proxy endpoint
+    const response = await fetch("/api/auth/me", {
       method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
     });
+
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to fetch user", data: resData };
+    }
+    
+    return resData;
   }
 
   async refreshTokens(): Promise<ApiResponse<Tokens>> {
@@ -146,6 +180,14 @@ class ApiClient {
   }
 
   async createEvent(data: any): Promise<ApiResponse<any>> {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+    
+    console.log("[createEvent] Token available:", !!this.accessToken);
+    console.log("[createEvent] Token:", this.accessToken ? this.accessToken.substring(0, 20) + "..." : "null");
+    
     const response = await fetch("/api/events", {
       method: "POST",
       headers: {
@@ -178,7 +220,14 @@ class ApiClient {
   }
 
   async cancelEvent(id: string, reason: string): Promise<ApiResponse<any>> {
-    const response = await fetch(`/api/events/${id}?path=cancel`, {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    console.log("[cancelEvent] Token available:", !!this.accessToken);
+    
+    const response = await fetch(`/api/events/${id}/cancel`, {
       method: "POST",
       headers: {
         "Content-Type": "application/json",
@@ -187,6 +236,10 @@ class ApiClient {
       body: JSON.stringify({ reason }),
     });
     const resData = await response.json();
+    
+    console.log("[cancelEvent] Response status:", response.status);
+    console.log("[cancelEvent] Response:", resData);
+    
     if (!response.ok) {
       throw { status: response.status, message: resData.error || "Failed to cancel event", data: resData };
     }
@@ -241,6 +294,197 @@ class ApiClient {
       method: "POST",
       body: JSON.stringify(data),
     });
+  }
+
+  // Venue endpoints
+  async getVenues(): Promise<ApiResponse<any[]>> {
+    const response = await fetch("/api/venues", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: data.error || "Failed to fetch venues", data };
+    }
+    return data;
+  }
+
+  // Artist endpoints
+  async getArtists(): Promise<ApiResponse<any[]>> {
+    const response = await fetch("/api/artists", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: data.error || "Failed to fetch artists", data };
+    }
+    return data;
+  }
+
+  async createArtist(data: any): Promise<ApiResponse<any>> {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    console.log("[createArtist] Token available:", !!this.accessToken);
+    console.log("[createArtist] Payload:", data);
+
+    const response = await fetch("/api/artists", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+      body: JSON.stringify(data),
+    });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to create artist", data: resData };
+    }
+    return resData;
+  }
+
+  async getArtist(id: string): Promise<ApiResponse<any>> {
+    const response = await fetch(`/api/artists/${id}`, {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: data.error || "Failed to fetch artist", data };
+    }
+    return data;
+  }
+
+  async updateArtist(id: string, data: any): Promise<ApiResponse<any>> {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    const response = await fetch(`/api/artists/${id}`, {
+      method: "PATCH",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+      body: JSON.stringify(data),
+    });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to update artist", data: resData };
+    }
+    return resData;
+  }
+
+  async deleteArtist(id: string): Promise<ApiResponse<any>> {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    const response = await fetch(`/api/artists/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+    });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to delete artist", data: resData };
+    }
+    return resData;
+  }
+
+  // Venue Category endpoints
+  async getVenueCategories(): Promise<ApiResponse<any[]>> {
+    const response = await fetch("/api/venue-categories", {
+      method: "GET",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+    });
+    const data = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: data.error || "Failed to fetch venue categories", data };
+    }
+    // Backend returns plain array, wrap it
+    return { data: Array.isArray(data) ? data : data.data || [] };
+  }
+
+  async createVenueCategory(categoryData: any): Promise<ApiResponse<any>> {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    const response = await fetch("/api/venue-categories", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+      body: JSON.stringify(categoryData),
+    });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to create venue category", data: resData };
+    }
+    return resData;
+  }
+
+  async updateVenueCategory(id: string, categoryData: any): Promise<ApiResponse<any>> {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    const response = await fetch(`/api/venue-categories/${id}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+      body: JSON.stringify(categoryData),
+    });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to update venue category", data: resData };
+    }
+    return resData;
+  }
+
+  async deleteVenueCategory(id: string): Promise<ApiResponse<any>> {
+    // Reload token from localStorage in case it was set after init
+    if (typeof window !== "undefined") {
+      this.accessToken = localStorage.getItem("access_token");
+    }
+
+    const response = await fetch(`/api/venue-categories/${id}`, {
+      method: "DELETE",
+      headers: {
+        "Content-Type": "application/json",
+        "x-auth-token": this.accessToken || "",
+      },
+    });
+    const resData = await response.json();
+    if (!response.ok) {
+      throw { status: response.status, message: resData.error || "Failed to delete venue category", data: resData };
+    }
+    return resData;
   }
 }
 

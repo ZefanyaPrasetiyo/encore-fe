@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/lib/auth-context";
@@ -13,14 +13,71 @@ export default function CreateEventPage() {
   const [error, setError] = useState<string | null>(null);
 
   const [formData, setFormData] = useState({
-    name: "",
+    title: "",
     description: "",
-    date: "",
-    time: "",
-    venue: "",
-    venue_category_id: "",
-    banner_url: "",
+    startDate: "",
+    startTime: "",
+    endDate: "",
+    endTime: "",
+    artistId: "",
+    venueId: "",
+    bannerUrl: "",
   });
+
+  const [venues, setVenues] = useState<{ id: string; name: string; city?: string }[]>([]);
+  const [artists, setArtists] = useState<{ id: string; name: string }[]>([]);
+  const [isLoadingVenues, setIsLoadingVenues] = useState(true);
+  const [isLoadingArtists, setIsLoadingArtists] = useState(true);
+
+  // Load venues
+  useEffect(() => {
+    const loadVenues = async () => {
+      try {
+        setIsLoadingVenues(true);
+        const response = await apiClient.getVenues();
+        // Backend returns array directly, not nested
+        if (Array.isArray(response)) {
+          setVenues(response);
+        } else if (response.data && Array.isArray(response.data)) {
+          setVenues(response.data);
+        }
+      } catch (err: any) {
+        console.error("Error loading venues:", err);
+        setError("Failed to load venues");
+      } finally {
+        setIsLoadingVenues(false);
+      }
+    };
+
+    if (!authLoading && user) {
+      loadVenues();
+    }
+  }, [authLoading, user]);
+
+  // Load artists
+  useEffect(() => {
+    const loadArtists = async () => {
+      try {
+        setIsLoadingArtists(true);
+        const response = await apiClient.getArtists();
+        // Backend returns array directly, not nested
+        if (Array.isArray(response)) {
+          setArtists(response);
+        } else if (response.data && Array.isArray(response.data)) {
+          setArtists(response.data);
+        }
+      } catch (err: any) {
+        console.error("Error loading artists:", err);
+        setError("Failed to load artists");
+      } finally {
+        setIsLoadingArtists(false);
+      }
+    };
+
+    if (!authLoading && user) {
+      loadArtists();
+    }
+  }, [authLoading, user]);
 
   const handleChange = (
     e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>
@@ -38,17 +95,21 @@ export default function CreateEventPage() {
     setIsLoading(true);
 
     try {
-      // Combine date and time into datetime
-      const datetime = `${formData.date}T${formData.time}:00Z`;
+      // Combine date and time
+      const startDateTime = `${formData.startDate}T${formData.startTime}:00Z`;
+      const endDateTime = `${formData.endDate}T${formData.endTime}:00Z`;
 
       const payload = {
-        name: formData.name,
+        artist_id: formData.artistId,
+        venue_id: formData.venueId,
+        title: formData.title,
         description: formData.description,
-        date: datetime,
-        venue: formData.venue,
-        venue_category_id: formData.venue_category_id,
-        banner_url: formData.banner_url,
+        start_date: startDateTime,
+        end_date: endDateTime,
+        banner_url: formData.bannerUrl || undefined,
       };
+
+      console.log("Creating event with payload:", payload);
 
       const response = await apiClient.createEvent(payload);
       if (response.data) {
@@ -87,15 +148,15 @@ export default function CreateEventPage() {
         {/* Form */}
         <div className="bg-slate-800 rounded-lg shadow-xl p-8 border border-slate-700">
           <form onSubmit={handleSubmit} className="space-y-6">
-            {/* Event Name */}
+            {/* Event Title */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Event Name *
+                Event Title *
               </label>
               <input
                 type="text"
-                name="name"
-                value={formData.name}
+                name="title"
+                value={formData.title}
                 onChange={handleChange}
                 required
                 placeholder="e.g., Concert 2024"
@@ -119,74 +180,130 @@ export default function CreateEventPage() {
             </div>
 
             {/* Date & Time */}
-            <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Date *
-                </label>
-                <input
-                  type="date"
-                  name="date"
-                  value={formData.date}
+            <div>
+              <h3 className="text-sm font-medium text-slate-300 mb-3">Event Start *</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    name="startDate"
+                    value={formData.startDate}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">
+                    Time
+                  </label>
+                  <input
+                    type="time"
+                    name="startTime"
+                    value={formData.startTime}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Event End */}
+            <div>
+              <h3 className="text-sm font-medium text-slate-300 mb-3">Event End *</h3>
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">
+                    Date
+                  </label>
+                  <input
+                    type="date"
+                    name="endDate"
+                    value={formData.endDate}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  />
+                </div>
+                <div>
+                  <label className="block text-xs font-medium text-slate-400 mb-1">
+                    Time
+                  </label>
+                  <input
+                    type="time"
+                    name="endTime"
+                    value={formData.endTime}
+                    onChange={handleChange}
+                    required
+                    className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* Artist */}
+            <div>
+              <label className="block text-sm font-medium text-slate-300 mb-2">
+                Artist *
+              </label>
+              {isLoadingArtists ? (
+                <div className="p-2 text-slate-400">Loading artists...</div>
+              ) : (
+                <select
+                  name="artistId"
+                  value={formData.artistId}
                   onChange={handleChange}
                   required
                   className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-                />
-              </div>
-              <div>
-                <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Time *
-                </label>
-                <input
-                  type="time"
-                  name="time"
-                  value={formData.time}
-                  onChange={handleChange}
-                  required
-                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-                />
-              </div>
+                >
+                  <option value="">-- Select Artist --</option>
+                  {artists.map((artist) => (
+                    <option key={artist.id} value={artist.id}>
+                      {artist.name}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             {/* Venue */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Venue
+                Venue *
               </label>
-              <input
-                type="text"
-                name="venue"
-                value={formData.venue}
-                onChange={handleChange}
-                placeholder="e.g., Grand Hall"
-                className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-              />
-            </div>
-
-            {/* Venue Category ID */}
-            <div>
-              <label className="block text-sm font-medium text-slate-300 mb-2">
-                Venue Category ID
-              </label>
-              <input
-                type="text"
-                name="venue_category_id"
-                value={formData.venue_category_id}
-                onChange={handleChange}
-                placeholder="UUID"
-                className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
-              />
+              {isLoadingVenues ? (
+                <div className="p-2 text-slate-400">Loading venues...</div>
+              ) : (
+                <select
+                  name="venueId"
+                  value={formData.venueId}
+                  onChange={handleChange}
+                  required
+                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
+                >
+                  <option value="">-- Select Venue --</option>
+                  {venues.map((venue) => (
+                    <option key={venue.id} value={venue.id}>
+                      {venue.name} {venue.city ? `(${venue.city})` : ""}
+                    </option>
+                  ))}
+                </select>
+              )}
             </div>
 
             {/* Banner URL */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Banner URL
+                Banner URL (Optional)
               </label>
               <input
                 type="url"
-                name="banner_url"
-                value={formData.banner_url}
+                name="bannerUrl"
+                value={formData.bannerUrl}
                 onChange={handleChange}
                 placeholder="https://..."
                 className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500"
@@ -197,7 +314,7 @@ export default function CreateEventPage() {
             <div className="flex gap-4 pt-6">
               <button
                 type="submit"
-                disabled={isLoading}
+                disabled={isLoading || isLoadingVenues || isLoadingArtists}
                 className="flex-1 py-2 bg-purple-600 hover:bg-purple-700 disabled:bg-slate-600 disabled:cursor-not-allowed text-white font-medium rounded transition"
               >
                 {isLoading ? "Creating..." : "Create Event"}
@@ -210,6 +327,13 @@ export default function CreateEventPage() {
               </Link>
             </div>
           </form>
+        </div>
+
+        {/* Note */}
+        <div className="mt-6 p-4 bg-blue-900/20 border border-blue-700 rounded text-blue-300 text-sm">
+          <p>
+            <strong>Note:</strong> Select the artist and venue for this event. Both are required fields.
+          </p>
         </div>
       </div>
     </div>

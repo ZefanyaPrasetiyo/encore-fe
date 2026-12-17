@@ -33,12 +33,16 @@ export default function EditEventPage() {
   const [showCancelDialog, setShowCancelDialog] = useState(false);
 
   const [formData, setFormData] = useState({
-    name: "",
+    title: "",
     description: "",
-    date: "",
-    time: "",
-    venue: "",
-    venue_category_id: "",
+    start_date: "",
+    start_time: "",
+    end_date: "",
+    end_time: "",
+    venue_id: "",
+    venue_name: "",
+    artist_id: "",
+    artist_name: "",
     banner_url: "",
   });
 
@@ -55,19 +59,27 @@ export default function EditEventPage() {
           const eventData = response.data;
           setEvent(eventData);
 
-          // Parse datetime
-          const datetime = new Date(eventData.date);
-          const date = datetime.toISOString().split("T")[0];
-          const time = datetime.toISOString().split("T")[1].substring(0, 5);
+          // Parse ISO datetime strings from backend
+          const startDatetime = new Date(eventData.start_date);
+          const endDatetime = new Date(eventData.end_date);
+          
+          const startDate = eventData.start_date.split("T")[0];
+          const startTime = eventData.start_date.split("T")[1].substring(0, 5);
+          const endDate = eventData.end_date.split("T")[0];
+          const endTime = eventData.end_date.split("T")[1].substring(0, 5);
 
           setFormData({
-            name: eventData.name || "",
+            title: eventData.title || "",
             description: eventData.description || "",
-            date,
-            time,
-            venue: eventData.venue || "",
-            venue_category_id: eventData.venue_category_id || "",
+            start_date: startDate,
+            start_time: startTime,
+            end_date: endDate,
+            end_time: endTime,
+            venue_id: eventData.venue?.id || "",
+            venue_name: eventData.venue?.name || "",
             banner_url: eventData.banner_url || "",
+            artist_id: eventData.artist_id || "",
+            artist_name: eventData.artist?.name || eventData.artist_name || "",
           });
         }
       } catch (err: any) {
@@ -97,14 +109,16 @@ export default function EditEventPage() {
     setIsSaving(true);
 
     try {
-      const datetime = `${formData.date}T${formData.time}:00Z`;
+      const start_date = `${formData.start_date}T${formData.start_time}:00Z`;
+      const end_date = `${formData.end_date}T${formData.end_time}:00Z`;
 
       const payload = {
-        name: formData.name,
+        title: formData.title,
         description: formData.description,
-        date: datetime,
-        venue: formData.venue,
-        venue_category_id: formData.venue_category_id,
+        start_date,
+        end_date,
+        artist_id: formData.artist_id,
+        venue_id: formData.venue_id,
         banner_url: formData.banner_url,
       };
 
@@ -128,11 +142,8 @@ export default function EditEventPage() {
       const response = await apiClient.cancelEvent(eventId, cancelReason);
       if (response.data) {
         setShowCancelDialog(false);
-        // Refresh event data
-        const refreshResponse = await apiClient.getEvent(eventId);
-        if (refreshResponse.data) {
-          setEvent(refreshResponse.data);
-        }
+        // Redirect to events list with refresh param to force data reload
+        router.push("/dashboard/events?refresh=" + Date.now());
       }
     } catch (err: any) {
       setError(err.message || "Failed to cancel event");
@@ -187,12 +198,12 @@ export default function EditEventPage() {
             {/* Event Name */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Event Name *
+                Event Title *
               </label>
               <input
                 type="text"
-                name="name"
-                value={formData.name}
+                name="title"
+                value={formData.title}
                 onChange={handleChange}
                 required
                 disabled={event.status === "cancelled"}
@@ -215,16 +226,16 @@ export default function EditEventPage() {
               />
             </div>
 
-            {/* Date & Time */}
+            {/* Start Date & Time */}
             <div className="grid grid-cols-2 gap-4">
               <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Date *
+                  Start Date *
                 </label>
                 <input
                   type="date"
-                  name="date"
-                  value={formData.date}
+                  name="start_date"
+                  value={formData.start_date}
                   onChange={handleChange}
                   required
                   disabled={event.status === "cancelled"}
@@ -233,12 +244,44 @@ export default function EditEventPage() {
               </div>
               <div>
                 <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Time *
+                  Start Time *
                 </label>
                 <input
                   type="time"
-                  name="time"
-                  value={formData.time}
+                  name="start_time"
+                  value={formData.start_time}
+                  onChange={handleChange}
+                  required
+                  disabled={event.status === "cancelled"}
+                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                />
+              </div>
+            </div>
+
+            {/* End Date & Time */}
+            <div className="grid grid-cols-2 gap-4">
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">
+                  End Date *
+                </label>
+                <input
+                  type="date"
+                  name="end_date"
+                  value={formData.end_date}
+                  onChange={handleChange}
+                  required
+                  disabled={event.status === "cancelled"}
+                  className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
+                />
+              </div>
+              <div>
+                <label className="block text-sm font-medium text-slate-300 mb-2">
+                  End Time *
+                </label>
+                <input
+                  type="time"
+                  name="end_time"
+                  value={formData.end_time}
                   onChange={handleChange}
                   required
                   disabled={event.status === "cancelled"}
@@ -250,29 +293,29 @@ export default function EditEventPage() {
             {/* Venue */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Venue
+                Venue *
               </label>
               <input
                 type="text"
-                name="venue"
-                value={formData.venue}
-                onChange={handleChange}
-                disabled={event.status === "cancelled"}
+                name="venue_name"
+                value={formData.venue_name}
+                disabled
+                placeholder="Venue Name"
                 className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
 
-            {/* Venue Category ID */}
+            {/* Artist (Locked) */}
             <div>
               <label className="block text-sm font-medium text-slate-300 mb-2">
-                Venue Category ID
+                Artist
               </label>
               <input
                 type="text"
-                name="venue_category_id"
-                value={formData.venue_category_id}
-                onChange={handleChange}
-                disabled={event.status === "cancelled"}
+                name="artist_name"
+                value={formData.artist_name}
+                disabled
+                placeholder="Artist Name"
                 className="w-full px-4 py-2 bg-slate-700 border border-slate-600 rounded text-white placeholder-slate-500 focus:outline-none focus:border-purple-500 focus:ring-1 focus:ring-purple-500 disabled:opacity-50 disabled:cursor-not-allowed"
               />
             </div>
@@ -340,7 +383,7 @@ export default function EditEventPage() {
 
               <div className="mb-4">
                 <label className="block text-sm font-medium text-slate-300 mb-2">
-                  Cancellation Reason (Optional)
+                  Cancellation Reason *
                 </label>
                 <textarea
                   value={cancelReason}

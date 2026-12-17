@@ -66,6 +66,28 @@ export default function DashboardLayout({
               >
                 Events
               </Link>
+              {user?.role === "superadmin" && (
+                <>
+                  <Link
+                    href="/dashboard/artists"
+                    className="text-slate-300 hover:text-white transition"
+                  >
+                    Manage Artists
+                  </Link>
+                  <Link
+                    href="/dashboard/artists/create"
+                    className="text-slate-300 hover:text-white transition"
+                  >
+                    Create Artist
+                  </Link>
+                  <Link
+                    href="/dashboard/venue-categories"
+                    className="text-slate-300 hover:text-white transition"
+                  >
+                    Venue Categories
+                  </Link>
+                </>
+              )}
             </nav>
 
             {/* User Menu */}
@@ -123,6 +145,31 @@ export default function DashboardLayout({
               >
                 Events
               </Link>
+              {user?.role === "superadmin" && (
+                <>
+                  <Link
+                    href="/dashboard/artists"
+                    className="text-slate-300 hover:text-white transition block"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Manage Artists
+                  </Link>
+                  <Link
+                    href="/dashboard/artists/create"
+                    className="text-slate-300 hover:text-white transition block"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Create Artist
+                  </Link>
+                  <Link
+                    href="/dashboard/venue-categories"
+                    className="text-slate-300 hover:text-white transition block"
+                    onClick={() => setIsMenuOpen(false)}
+                  >
+                    Venue Categories
+                  </Link>
+                </>
+              )}
             </nav>
           )}
         </div>

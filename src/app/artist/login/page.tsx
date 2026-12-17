@@ -11,7 +11,7 @@ export default function ArtistLoginPage() {
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
   const [isLoading, setIsLoading] = useState(false);
-  const { login, user } = useAuth();
+  const { login, logout, user } = useAuth();
   const router = useRouter();
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -59,18 +59,19 @@ export default function ArtistLoginPage() {
               <div className="p-4 bg-slate-700/50 border border-slate-600 rounded text-sm space-y-2">
                 <p className="font-medium text-slate-300">Session Info:</p>
                 <div className="space-y-1 text-slate-400 text-xs">
-                  <p><span className="text-slate-300">Email:</span> {user.email}</p>
-                  <p><span className="text-slate-300">Role:</span> {user.role}</p>
-                  <p><span className="text-slate-300">ID:</span> {user.id.slice(0, 8)}...</p>
-                  <p><span className="text-slate-300">Status:</span> <span className="text-green-400">●</span> Active</p>
+                  {user.email && <p><span className="text-slate-300">Email:</span> {user.email}</p>}
+                  {user.role && <p><span className="text-slate-300">Role:</span> {user.role}</p>}
+                  {user.id && <p><span className="text-slate-300">ID:</span> {user.id.slice(0, 8)}...</p>}
+                  {!user.id && user.email && <p><span className="text-slate-300">Status:</span> <span className="text-yellow-400">⚠</span> Partial user data</p>}
+                  {user.id && <p><span className="text-slate-300">Status:</span> <span className="text-green-400">●</span> Active</p>}
                 </div>
               </div>
 
               {/* Logout Button */}
               <button
-                onClick={() => {
-                  apiClient.logout();
-                  window.location.reload();
+                onClick={async () => {
+                  await logout();
+                  window.location.href = "/artist/login";
                 }}
                 className="w-full py-2 px-4 bg-red-900/30 hover:bg-red-900/50 border border-red-700 text-red-400 font-medium rounded transition text-sm"
               >
